@@ -1,0 +1,145 @@
+{
+  "note": "Small hand-labelled synthetic evaluation set. relevant_ids are documents a good system should return in the top 5 for that role. This is a mini benchmark for this rebuild only, not comparable to the capstone HP-RAG EnronQA result.",
+  "queries": [
+    {
+      "query": "patient with suspected sepsis what bundle within one hour",
+      "relevant_ids": [
+        "doc-sepsis-protocol"
+      ],
+      "role": "clinician"
+    },
+    {
+      "query": "when can running start after ACL reconstruction knee rehab",
+      "relevant_ids": [
+        "doc-knee-rehab"
+      ],
+      "role": "clinician"
+    },
+    {
+      "query": "how do I reschedule my outpatient appointment",
+      "relevant_ids": [
+        "doc-appointment-rescheduling"
+      ],
+      "role": "patient"
+    },
+    {
+      "query": "refund for cancelled prepaid consultation duplicate charge",
+      "relevant_ids": [
+        "doc-billing-refunds"
+      ],
+      "role": "patient"
+    },
+    {
+      "query": "salary band for senior physiotherapists",
+      "relevant_ids": [
+        "doc-salary-bands"
+      ],
+      "role": "admin"
+    },
+    {
+      "query": "what should I remove before MRI scan pacemaker",
+      "relevant_ids": [
+        "doc-mri-preparation"
+      ],
+      "role": "patient"
+    },
+    {
+      "query": "diet advice reduce glucose spikes type 2 diabetes",
+      "relevant_ids": [
+        "doc-diabetes-diet"
+      ],
+      "role": "patient"
+    },
+    {
+      "query": "how long are patient records retained privacy breach report",
+      "relevant_ids": [
+        "doc-data-retention"
+      ],
+      "role": "admin"
+    },
+    {
+      "query": "documents needed to file insurance claim discharge summary",
+      "relevant_ids": [
+        "doc-insurance-claims"
+      ],
+      "role": "patient"
+    },
+    {
+      "query": "home exercises pelvic tilts lower back pain",
+      "relevant_ids": [
+        "doc-back-pain-exercises"
+      ],
+      "role": "patient"
+    },
+    {
+      "query": "review intravenous antibiotics switch to oral 48 hours",
+      "relevant_ids": [
+        "doc-antibiotic-stewardship"
+      ],
+      "role": "clinician"
+    },
+    {
+      "query": "blood pressure follow up ACE inhibitor renal function check",
+      "relevant_ids": [
+        "doc-hypertension-followup"
+      ],
+      "role": "clinician"
+    },
+    {
+      "query": "report medication error patient safety incident same shift",
+      "relevant_ids": [
+        "doc-incident-reporting"
+      ],
+      "role": "clinician"
+    },
+    {
+      "query": "child vaccination MMR 9 months immunisation card",
+      "relevant_ids": [
+        "doc-vaccination-schedule"
+      ],
+      "role": "patient"
+    },
+    {
+      "query": "money back if I cancel my prepaid visit",
+      "role": "patient",
+      "relevant_ids": [
+        "doc-billing-refunds"
+      ]
+    },
+    {
+      "query": "shots timetable for my baby",
+      "role": "patient",
+      "relevant_ids": [
+        "doc-vaccination-schedule"
+      ]
+    },
+    {
+      "query": "knee operation recovery when can I jog again",
+      "role": "clinician",
+      "relevant_ids": [
+        "doc-knee-rehab"
+      ]
+    },
+    {
+      "query": "blood sugar food choices to avoid spikes",
+      "role": "patient",
+      "relevant_ids": [
+        "doc-diabetes-diet"
+      ]
+    },
+    {
+      "query": "who may look at medical records and how many years are they kept",
+      "role": "admin",
+      "relevant_ids": [
+        "doc-data-retention"
+      ]
+    },
+    {
+      "query": "magnet scan safety with metal implants in body",
+      "role": "patient",
+      "relevant_ids": [
+        "doc-mri-preparation"
+      ]
+    }
+  ]
+}
