@@ -11,6 +11,7 @@ from pathlib import Path
 from fastapi import FastAPI
 
 from app.audit import AuditLog
+from app.lexicon import lexicon_as_dict
 from app.redaction import redact
 from app.retrieval import Document, HybridRetriever
 from app.schemas import AuditVerifyResponse, ChunkResult, SearchRequest, SearchResponse
@@ -59,7 +60,19 @@ def search(request: SearchRequest) -> SearchResponse:
             "returned_doc_ids": [c.doc_id for c in chunks],
         },
     )
-    return SearchResponse(query=request.query, role=request.role, answer=answer, results=chunks)
+    return SearchResponse(
+        query=request.query,
+        expanded_terms=retriever.expanded_query_terms(request.query),
+        role=request.role,
+        answer=answer,
+        results=chunks,
+    )
+
+
+@app.get("/lexicon")
+def lexicon() -> dict:
+    """The full expansion lexicon -- every synonym/code-switch mapping."""
+    return lexicon_as_dict()
 
 
 @app.get("/audit/verify", response_model=AuditVerifyResponse)

@@ -29,6 +29,9 @@ class ChunkResult(BaseModel):
 
 class SearchResponse(BaseModel):
     query: str
+    # Lexicon terms added to the query (app/lexicon.py) -- expansion is
+    # transparent, never silent. Empty when no trigger term was present.
+    expanded_terms: list[str] = []
     role: Role
     answer: str  # extractive, from the top chunk, PII-redacted
     results: list[ChunkResult]

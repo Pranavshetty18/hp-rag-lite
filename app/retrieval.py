@@ -8,6 +8,12 @@ restricted document cannot influence ranking, scores, or result counts.
 
 TF-IDF stands in for dense embeddings in this mini version. The `search`
 interface is the seam where a FAISS + embedding model would swap in.
+
+Query/document vocabulary gap is partly closed by the transparent lexicon
+in `app/lexicon.py` (synonyms, abbreviations, romanised Kannada/Hindi
+code-switch terms), applied symmetrically to documents and queries AFTER
+the policy filter -- expansion only ever sees the allowed subset, so it
+cannot reintroduce a restricted document or its term statistics.
 """
 
 import math
@@ -15,6 +21,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass, field
 
+from app.lexicon import expand_tokens, expansion_terms
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
@@ -33,10 +40,13 @@ class Document:
     allowed_roles: list[str]
     text: str
     tokens: list[str] = field(default_factory=list)
+    expanded_tokens: list[str] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         if not self.tokens:
             self.tokens = tokenize(f"{self.title} {self.text}")
+        if not self.expanded_tokens:
+            self.expanded_tokens = expand_tokens(self.tokens)
 
 
 @dataclass
@@ -47,40 +57,39 @@ class SearchResult:
     tfidf_rank: int | None
 
 
-def _bm25_scores(query_tokens: list[str], docs: list[Document], k1: float = 1.5, b: float = 0.75) -> list[float]:
-    """Okapi BM25 computed over `docs` only (the policy-allowed subset)."""
-    n = len(docs)
+def _bm25_scores(query_tokens: list[str], doc_tokens: list[list[str]], k1: float = 1.5, b: float = 0.75) -> list[float]:
+    """Okapi BM25 over `doc_tokens` only (the policy-allowed subset)."""
+    n = len(doc_tokens)
     if n == 0:
         return []
-    avg_len = sum(len(d.tokens) for d in docs) / n or 1.0
+    avg_len = sum(len(t) for t in doc_tokens) / n or 1.0
     doc_freq = Counter()
-    for doc in docs:
-        doc_freq.update(set(doc.tokens))
+    for tokens in doc_tokens:
+        doc_freq.update(set(tokens))
     scores = []
-    for doc in docs:
-        term_freq = Counter(doc.tokens)
+    for tokens in doc_tokens:
+        term_freq = Counter(tokens)
         score = 0.0
         for term in query_tokens:
             if term not in term_freq:
                 continue
             idf = math.log(1 + (n - doc_freq[term] + 0.5) / (doc_freq[term] + 0.5))
             tf = term_freq[term]
-            denom = tf + k1 * (1 - b + b * len(doc.tokens) / avg_len)
+            denom = tf + k1 * (1 - b + b * len(tokens) / avg_len)
             score += idf * tf * (k1 + 1) / denom
         scores.append(score)
     return scores
 
 
-def _tfidf_scores(query: str, docs: list[Document]) -> list[float]:
+def _tfidf_scores(query: str, texts: list[str]) -> list[float]:
     """TF-IDF cosine similarity; vectorizer fit on allowed docs + query only."""
-    if not docs:
+    if not texts:
         return []
-    texts = [f"{d.title} {d.text}" for d in docs]
     vectorizer = TfidfVectorizer(lowercase=True)
     try:
         matrix = vectorizer.fit_transform(texts + [query])
     except ValueError:  # empty vocabulary (e.g. query of stop chars only)
-        return [0.0] * len(docs)
+        return [0.0] * len(texts)
     sims = cosine_similarity(matrix[-1], matrix[:-1])[0]
     return [float(s) for s in sims]
 
@@ -92,19 +101,37 @@ def _ranks(scores: list[float]) -> dict[int, int]:
 
 
 class HybridRetriever:
-    def __init__(self, documents: list[Document]) -> None:
+    def __init__(self, documents: list[Document], use_expansion: bool = True) -> None:
         self.documents = documents
+        self.use_expansion = use_expansion
 
     def allowed_documents(self, role: str) -> list[Document]:
         """Policy filter. This runs before any scoring -- see module docstring."""
         return [d for d in self.documents if role in d.allowed_roles]
 
-    def search(self, query: str, role: str, top_k: int = 5) -> list[SearchResult]:
+    def expanded_query_terms(self, query: str) -> list[str]:
+        """Lexicon terms this query gains (reported by the API; [] if off)."""
+        return expansion_terms(tokenize(query)) if self.use_expansion else []
+
+    def search(
+        self, query: str, role: str, top_k: int = 5, use_expansion: bool | None = None
+    ) -> list[SearchResult]:
         docs = self.allowed_documents(role)
         if not docs or not query.strip():
             return []
-        bm25_rank = _ranks(_bm25_scores(tokenize(query), docs))
-        tfidf_rank = _ranks(_tfidf_scores(query, docs))
+        expand = self.use_expansion if use_expansion is None else use_expansion
+        query_tokens = tokenize(query)
+        if expand:
+            query_tokens = expand_tokens(query_tokens)
+            doc_tokens = [d.expanded_tokens for d in docs]
+        else:
+            doc_tokens = [d.tokens for d in docs]
+        bm25_rank = _ranks(_bm25_scores(query_tokens, doc_tokens))
+        # TF-IDF sees the same token lists, rejoined, so both rankers share
+        # exactly one tokenisation + expansion view of the allowed subset.
+        tfidf_rank = _ranks(
+            _tfidf_scores(" ".join(query_tokens), [" ".join(t) for t in doc_tokens])
+        )
 
         fused: dict[int, float] = {}
         for ranks in (bm25_rank, tfidf_rank):

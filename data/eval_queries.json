@@ -1,145 +1,309 @@
 {
-  "note": "Small hand-labelled synthetic evaluation set. relevant_ids are documents a good system should return in the top 5 for that role. This is a mini benchmark for this rebuild only, not comparable to the capstone HP-RAG EnronQA result.",
+  "note": "Small hand-labelled synthetic evaluation set. 'original' = the first 20 queries (kept unchanged); 'hard' = paraphrase / abbreviation / romanised Kannada-Hindi code-switch queries added later, reported separately so gains there cannot hide regressions on the original set. The same author wrote the lexicon (app/lexicon.py) and the hard queries, so hard-subset gains show the lexicon covers the vocabulary it was written for -- not that it generalises to unseen phrasing. Mini benchmark for this rebuild only, not comparable to the capstone HP-RAG EnronQA result.",
   "queries": [
     {
       "query": "patient with suspected sepsis what bundle within one hour",
       "relevant_ids": [
         "doc-sepsis-protocol"
       ],
-      "role": "clinician"
+      "role": "clinician",
+      "subset": "original"
     },
     {
       "query": "when can running start after ACL reconstruction knee rehab",
       "relevant_ids": [
         "doc-knee-rehab"
       ],
-      "role": "clinician"
+      "role": "clinician",
+      "subset": "original"
     },
     {
       "query": "how do I reschedule my outpatient appointment",
       "relevant_ids": [
         "doc-appointment-rescheduling"
       ],
-      "role": "patient"
+      "role": "patient",
+      "subset": "original"
     },
     {
       "query": "refund for cancelled prepaid consultation duplicate charge",
       "relevant_ids": [
         "doc-billing-refunds"
       ],
-      "role": "patient"
+      "role": "patient",
+      "subset": "original"
     },
     {
       "query": "salary band for senior physiotherapists",
       "relevant_ids": [
         "doc-salary-bands"
       ],
-      "role": "admin"
+      "role": "admin",
+      "subset": "original"
     },
     {
       "query": "what should I remove before MRI scan pacemaker",
       "relevant_ids": [
         "doc-mri-preparation"
       ],
-      "role": "patient"
+      "role": "patient",
+      "subset": "original"
     },
     {
       "query": "diet advice reduce glucose spikes type 2 diabetes",
       "relevant_ids": [
         "doc-diabetes-diet"
       ],
-      "role": "patient"
+      "role": "patient",
+      "subset": "original"
     },
     {
       "query": "how long are patient records retained privacy breach report",
       "relevant_ids": [
         "doc-data-retention"
       ],
-      "role": "admin"
+      "role": "admin",
+      "subset": "original"
     },
     {
       "query": "documents needed to file insurance claim discharge summary",
       "relevant_ids": [
         "doc-insurance-claims"
       ],
-      "role": "patient"
+      "role": "patient",
+      "subset": "original"
     },
     {
       "query": "home exercises pelvic tilts lower back pain",
       "relevant_ids": [
         "doc-back-pain-exercises"
       ],
-      "role": "patient"
+      "role": "patient",
+      "subset": "original"
     },
     {
       "query": "review intravenous antibiotics switch to oral 48 hours",
       "relevant_ids": [
         "doc-antibiotic-stewardship"
       ],
-      "role": "clinician"
+      "role": "clinician",
+      "subset": "original"
     },
     {
       "query": "blood pressure follow up ACE inhibitor renal function check",
       "relevant_ids": [
         "doc-hypertension-followup"
       ],
-      "role": "clinician"
+      "role": "clinician",
+      "subset": "original"
     },
     {
       "query": "report medication error patient safety incident same shift",
       "relevant_ids": [
         "doc-incident-reporting"
       ],
-      "role": "clinician"
+      "role": "clinician",
+      "subset": "original"
     },
     {
       "query": "child vaccination MMR 9 months immunisation card",
       "relevant_ids": [
         "doc-vaccination-schedule"
       ],
-      "role": "patient"
+      "role": "patient",
+      "subset": "original"
     },
     {
       "query": "money back if I cancel my prepaid visit",
       "role": "patient",
       "relevant_ids": [
         "doc-billing-refunds"
-      ]
+      ],
+      "subset": "original"
     },
     {
       "query": "shots timetable for my baby",
       "role": "patient",
       "relevant_ids": [
         "doc-vaccination-schedule"
-      ]
+      ],
+      "subset": "original"
     },
     {
       "query": "knee operation recovery when can I jog again",
       "role": "clinician",
       "relevant_ids": [
         "doc-knee-rehab"
-      ]
+      ],
+      "subset": "original"
     },
     {
       "query": "blood sugar food choices to avoid spikes",
       "role": "patient",
       "relevant_ids": [
         "doc-diabetes-diet"
-      ]
+      ],
+      "subset": "original"
     },
     {
       "query": "who may look at medical records and how many years are they kept",
       "role": "admin",
       "relevant_ids": [
         "doc-data-retention"
-      ]
+      ],
+      "subset": "original"
     },
     {
       "query": "magnet scan safety with metal implants in body",
       "role": "patient",
       "relevant_ids": [
         "doc-mri-preparation"
-      ]
+      ],
+      "subset": "original"
+    },
+    {
+      "query": "magu ge lasike yavaga kodabeku",
+      "role": "patient",
+      "relevant_ids": [
+        "doc-vaccination-schedule"
+      ],
+      "subset": "hard",
+      "note": "romanised Kannada: when should the baby get the vaccine"
+    },
+    {
+      "query": "baccha ko tika kab lagega",
+      "role": "patient",
+      "relevant_ids": [
+        "doc-vaccination-schedule"
+      ],
+      "subset": "hard",
+      "note": "romanised Hindi: when will the child get the vaccine"
+    },
+    {
+      "query": "benne novu ge vyayama heli",
+      "role": "patient",
+      "relevant_ids": [
+        "doc-back-pain-exercises"
+      ],
+      "subset": "hard",
+      "note": "romanised Kannada: exercises for back pain"
+    },
+    {
+      "query": "kamar dard ke liye kasrat batao",
+      "role": "patient",
+      "relevant_ids": [
+        "doc-back-pain-exercises"
+      ],
+      "subset": "hard",
+      "note": "romanised Hindi: exercises for back pain"
+    },
+    {
+      "query": "sugar control ge aahara enu",
+      "role": "patient",
+      "relevant_ids": [
+        "doc-diabetes-diet"
+      ],
+      "subset": "hard",
+      "note": "code-switch: food for sugar control"
+    },
+    {
+      "query": "BP jaanch kab karna hai aur report dekhna",
+      "role": "clinician",
+      "relevant_ids": [
+        "doc-hypertension-followup"
+      ],
+      "subset": "hard",
+      "note": "code-switch: when to check BP"
+    },
+    {
+      "query": "monakaalu operation nantara odu yavaga",
+      "role": "clinician",
+      "relevant_ids": [
+        "doc-knee-rehab"
+      ],
+      "subset": "hard",
+      "note": "romanised Kannada: running after knee operation, when"
+    },
+    {
+      "query": "paisa vapas kab milega visit radd kiya tha",
+      "role": "patient",
+      "relevant_ids": [
+        "doc-billing-refunds"
+      ],
+      "subset": "hard",
+      "note": "romanised Hindi: when will money come back, visit was cancelled"
+    },
+    {
+      "query": "sambala eshtu senior physiotherapists ge",
+      "role": "admin",
+      "relevant_ids": [
+        "doc-salary-bands"
+      ],
+      "subset": "hard",
+      "note": "romanised Kannada: how much salary for senior physiotherapists"
+    },
+    {
+      "query": "chhutti kitni milti hai staff ko saal me",
+      "role": "admin",
+      "relevant_ids": [
+        "doc-leave-policy"
+      ],
+      "subset": "hard",
+      "note": "romanised Hindi: how much leave do staff get in a year"
+    },
+    {
+      "query": "vime claim ge documents enu beku",
+      "role": "patient",
+      "relevant_ids": [
+        "doc-insurance-claims"
+      ],
+      "subset": "hard",
+      "note": "code-switch Kannada: documents needed for insurance claim"
+    },
+    {
+      "query": "drip antibiotics oral ge yavaga change madbeku",
+      "role": "clinician",
+      "relevant_ids": [
+        "doc-antibiotic-stewardship"
+      ],
+      "subset": "hard",
+      "note": "code-switch: when to change drip antibiotics to oral"
+    },
+    {
+      "query": "postpone my doctor visit to next week",
+      "role": "patient",
+      "relevant_ids": [
+        "doc-appointment-rescheduling"
+      ],
+      "subset": "hard",
+      "note": "English paraphrase: postpone = reschedule"
+    },
+    {
+      "query": "thika yavaga maguge kodabeku",
+      "role": "patient",
+      "relevant_ids": [
+        "doc-vaccination-schedule"
+      ],
+      "subset": "hard",
+      "note": "UNCOVERED variant: thika/maguge spellings are deliberately NOT in the lexicon (lasike/magu are)"
+    },
+    {
+      "query": "sakkare kayile ge oota enu",
+      "role": "patient",
+      "relevant_ids": [
+        "doc-diabetes-diet"
+      ],
+      "subset": "hard",
+      "note": "UNCOVERED: sakkare (sugar) / oota (food) deliberately NOT in the lexicon"
+    },
+    {
+      "query": "aushadha yavaga togobeku",
+      "role": "clinician",
+      "relevant_ids": [
+        "doc-medication-reconciliation"
+      ],
+      "subset": "hard",
+      "note": "UNCOVERED variant: aushadha deliberately NOT in the lexicon (aushadhi is)"
     }
   ]
 }
